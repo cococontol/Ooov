@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#a8d8a8;height:100vh;font-family:sans-serif;overflow:hidden}
+
+/* INI DYNAMIC ISLAND NYA - PAS DI KAMERA DEPAN */
+#island{
+  position:fixed;
+  top:12px; left:50%; transform:translateX(-50%);
+  width:125px; height:36px;
+  background:#000; border-radius:30px;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+  color:white; z-index:9999;
+  transition:all .4s ease;
+  overflow:hidden; cursor:pointer;
+  box-shadow:0 5px 20px rgba(0,0,0,.4);
+}
+/* Kamera depan pura-pura */
+#camera{
+  width:12px;height:12px;background:#1a1a2e;border-radius:50%;
+  box-shadow:inset 0 0 2px #00f;
+}
+#island .mini-icon{font-size:14px}
+#island .mini-judul{font-size:11px;white-space:nowrap;overflow:hidden;max-width:60px}
+
+/* KALAU DI PENCET, MEKAR */
+#island.open{
+  width:92%; height:180px; border-radius:28px;
+  align-items:flex-start; padding:14px;
+}
+#island .detail{display:none;width:100%}
+#island.open .detail{display:block}
+#island.open .mini-icon, #island.open .mini-judul{display:none}
+#island.open #camera{position:absolute;top:14px;right:16px}
+
+.row{display:flex;gap:12px;align-items:center}
+#cover{width:60px;height:60px;border-radius:14px;object-fit:cover}
+#judul{font-weight:bold;font-size:16px}
+#artis{font-size:12px;opacity:.7}
+#progress{height:6px;background:#333;border-radius:10px;margin:12px 0;overflow:hidden}
+#fill{height:100%;width:0%;background:#7CFC00}
+.controls{display:flex;justify-content:center;gap:12px;margin-top:8px}
+.controls button{border:0;background:#222;color:white;width:44px;height:44px;border-radius:50%;font-size:18px}
+.controls button.main{background:#7CFC00;color:#000;width:54px;height:54px}
+#hint{text-align:center;margin-top:90px;opacity:.7}
+#list{padding:10px}
+.lagu{background:white;padding:12px;border-radius:14px;margin:8px 12px;display:flex;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<!-- DYNAMIC ISLAND -->
+<div id="island" onclick="toggleIsland(event)">
+  <div id="camera"></div>
+  <span class="mini-icon">🎵</span>
+  <span class="mini-judul" id="miniJudul">Musik Kebun</span>
+
+  <div class="detail">
+    <div class="row">
+      <img id="cover" src="https://picsum.photos/100">
+      <div>
+        <div id="judul">Pilih Lagu Dulu</div>
+        <div id="artis">KebunKu Music</div>
+      </div>
+    </div>
+    <div id="progress"><div id="fill"></div></div>
+    <div class="controls">
+      <button onclick="prev(event)">⏮️</button>
+      <button class="main" onclick="togglePlay(event)">▶️</button>
+      <button onclick="next(event)">⏭️</button>
+      <button onclick="closeIsland(event)">✖️</button>
+    </div>
+  </div>
+</div>
+
+<p id="hint">👆 Pencet pulau hitam di atas kamera depan</p>
+<div id="list"></div>
+<audio id="audio"></audio>
+
+<script>
+let lagu=[
+ {judul:"Musik Kebun Pagi",artis:"Petani Muda",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3",cover:"https://picsum.photos/100?1"},
+ {judul:"Panen Raya",artis:"KebunKu",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3",cover:"https://picsum.photos/100?2"},
+ {judul:"Hujan di Kandang",artis:"Peternak",src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3",cover:"https://picsum.photos/100?3"},
+];
+let idx=0, audio=document.getElementById('audio'), island=document.getElementById('island');
+
+function toggleIsland(e){ island.classList.toggle('open'); }
+function closeIsland(e){ e.stopPropagation(); island.classList.remove('open'); }
+function render(){
+ document.getElementById('list').innerHTML=lagu.map((l,i)=>`
+  <div class="lagu"><div><b>${l.judul}</b><br><small>${l.artis}</small></div>
+  <button onclick="main(${i})">▶️</button></div>`).join('');
+}
+function main(i){ idx=i; audio.src=lagu[i].src; audio.play();
+ document.getElementById('judul').innerText=lagu[i].judul;
+ document.getElementById('artis').innerText=lagu[i].artis;
+ document.getElementById('miniJudul').innerText=lagu[i].judul;
+ document.getElementById('cover').src=lagu[i].cover;
+ island.classList.add('open');
+}
+function togglePlay(e){ e.stopPropagation(); audio.paused?audio.play():audio.pause(); }
+function next(e){ if(e) e.stopPropagation(); main((idx+1)%lagu.length) }
+function prev(e){ if(e) e.stopPropagation(); main((idx-1+lagu.length)%lagu.length) }
+audio.ontimeupdate=()=>{ if(audio.duration) document.getElementById('fill').style.width=(audio.currentTime/audio.duration*100)+"%"; }
+render();
+</script>
+</body>
+  </html>
